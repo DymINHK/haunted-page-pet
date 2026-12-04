@@ -22,6 +22,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
@@ -39,7 +42,8 @@ jobs:
           npm run build
           npm run build:embed
           mkdir -p dist/examples/vanilla-html
-          cp examples/vanilla-html/index.html dist/examples/vanilla-html/index.html
+          sed 's#\.\./\.\./dist/embed/haunted-page-pet\.iife\.js#../../embed/haunted-page-pet.iife.js#g' \
+            examples/vanilla-html/index.html > dist/examples/vanilla-html/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
