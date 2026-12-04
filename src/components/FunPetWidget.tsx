@@ -89,7 +89,7 @@ interface FloatingTextItem {
 }
 
 const DRAG_THRESHOLD_PX = 5;
-const WIDGET_WIDTH = 148;
+const WIDGET_WIDTH = 172;
 const WIDGET_HEIGHT = 158;
 const ORB_SIZE = 54;
 const VIEWPORT_MARGIN = 12;
@@ -300,6 +300,16 @@ export const FunPetWidget: React.FC<FunPetWidgetProps> = ({
   useEffect(() => {
     onThemeChange?.(activeTheme);
   }, [activeTheme, onThemeChange]);
+
+  // Notify parent of initial / mode-switched display count on mount
+  useEffect(() => {
+    const disp = getDisplayCounts(
+      snapshotRef.current.todayCount,
+      snapshotRef.current.yesterdayCount,
+      mode === 'standalone' && enableSimulation,
+    );
+    onCountChange?.(snapshotRef.current, disp.today);
+  }, [enableSimulation, mode, onCountChange]);
 
   // Keep snapshot ref and persistence synchronized
   const commitSnapshot = useCallback(
