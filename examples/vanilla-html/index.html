@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haunted Page Pet — Zero-Build Static Blog Embed Example</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 48px 20px 120px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      background: #0d0914;
+      color: #f4effa;
+      line-height: 1.7;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      color: #a9a2b5;
+      margin-bottom: 2rem;
+    }
+    pre {
+      background: #181024;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.875rem;
+    }
+    .note {
+      margin-top: 1.5rem;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(125, 249, 255, 0.08);
+      border: 1px solid rgba(125, 249, 255, 0.28);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Haunted Page Pet — Static Embed Demo</h1>
+    <p class="subtitle">
+      A plain HTML page styled independently from the widget. The pet mounts inside an isolated
+      Shadow DOM root with inline WebP figurines and live Web Audio synthesis — zero external audio files
+      and zero CSS leakage.
+    </p>
+
+    <h2>One-line embed snippet</h2>
+    <pre><code>&lt;script
+  src="../../dist/embed/haunted-page-pet.iife.js"
+  data-lang="en"
+  data-theme="ghost-cat"
+  data-mode="standalone"&gt;
+&lt;/script&gt;</code></pre>
+
+    <div class="note">
+      Try clicking the pet in the bottom-right corner, dragging it across the screen, pressing
+      <code>L</code>, switching themes via <code>✦</code>, or toggling mute. If opening locally, run
+      <code>npm run build:embed</code> first so <code>dist/embed/haunted-page-pet.iife.js</code> exists.
+    </div>
+  </main>
+
+  <script
+    src="../../dist/embed/haunted-page-pet.iife.js"
+    data-lang="en"
+    data-theme="ghost-cat"
+    data-mode="standalone"
+  ></script>
+</body>
+</html>
