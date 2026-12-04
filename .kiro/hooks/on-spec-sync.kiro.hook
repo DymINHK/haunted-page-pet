@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Sync Spec Tasks",
+  "description": "Reminds the agent to keep .kiro/specs/*/tasks.md checkboxes synchronized with verified implementation.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      ".kiro/specs/**/*.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Verify that .kiro/specs/*/tasks.md checkboxes match the actual implemented modules and passing tests."
+  }
+}

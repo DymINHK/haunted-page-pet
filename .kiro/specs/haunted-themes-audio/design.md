@@ -1,26 +1,37 @@
 # Design — Haunted Themes & Audio
 
-## Theme data model (`fun-themes.ts`)
+## Theme Data Model (`fun-themes.ts`)
 ```ts
-interface FunTheme {
-  id: string; name: string; subtitle: string;
-  accentColor: string; glowColor: string;
-  actionWord: string; floatTexts: string[];
-  behaviour: 'float' | 'hang' | 'bounce-slow' | 'glow-pulse' | 'rattle';
-  svgIcon: string; // inline SVG, validated before render
+export type PetBehaviour = 'spectral-float' | 'crack-heal' | 'inverted-hang' | 'combo-glow';
+export type SoundProfile = 'ghost-cat' | 'pumpkin-pal' | 'vampire-bat' | 'haunted-lantern';
+
+export interface FunTheme {
+  id: string;
+  name: { en: string; zh: string };
+  subtitle: { en: string; zh: string };
+  actionWord: { en: string; zh: string };
+  accentColor: string;
+  glowColor: string;
+  secondaryColor: string;
+  behaviour: PetBehaviour;
+  soundProfile: SoundProfile;
+  floatTexts: { en: string[]; zh: string[] };
+  idleSprite?: string;
+  activeSprite?: string;
+  svgFallback: string;
 }
 ```
-Themes are data, not components. The widget renders any theme through the same code
-path, which is what makes the daily rotation and manual switching trivial.
+Themes are pure data objects rendered through one unified widget pipeline, making daily
+rotation, manual switching, and custom site themes effortless.
 
-## Rotation
-- Seed = Beijing business date. A deterministic permutation of the 7 themes is derived
-  from the date; the algorithm guarantees no repeat inside any 3-day window and is
-  covered by unit tests over a simulated year.
+## Deterministic 3-Day Non-Repeating Rotation (`fun-cst.ts`)
+- Starting from a fixed epoch (`2026-01-01`), each Beijing business day deterministically
+  selects from the `(N - 2)` themes not used on `day - 1` or `day - 2`. With `N = 4` themes,
+  every day picks from 2 valid non-repeating candidates, guaranteeing zero repeats inside any
+  3-day window across a full year and beyond.
 
-## Sound engine (`fun-sound.ts`)
-- One lazily created `AudioContext`, resumed on first gesture.
-- A single shared white-noise buffer is reused by all noise-based recipes.
-- A recipe is a function `(ctx, destination, params)` building a small node graph
-  (source → filters → gain envelope → destination) that stops and disconnects itself.
-- Master gain node implements mute; per-theme gains keep volumes balanced.
+## Web Audio Sound Engine (`fun-sound.ts`)
+- Lazily creates a single `AudioContext`, resumed on first user pointer/keyboard gesture.
+- Allocates one shared 1.5s white-noise `AudioBuffer` reused across all noise recipes.
+- Routes every recipe through a master `GainNode` for mute/volume control and disconnects
+  all temporary nodes on `ended` / timer completion.

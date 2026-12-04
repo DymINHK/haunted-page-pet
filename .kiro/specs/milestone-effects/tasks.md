@@ -1,8 +1,7 @@
 # Tasks — Milestone Effects
 
-- [ ] `fun-easter-eggs.ts`: milestone trigger logic (crossing detection) + unit tests
-- [ ] Particle engine: on-demand Canvas, rAF loop, guaranteed disposal
-- [ ] Effects: 520 fireflies, 888 downpour, 1314 sparkle, 9999 finale
-- [ ] Headline 666 effect: fog + pumpkin rain + moon flash
-- [ ] Reduced-motion handling and hidden-tab pause
-- [ ] Manual test trigger in the demo page (dev-only button to preview each effect)
+- [ ] `fun-easter-eggs.ts`: milestone crossing detection (`520/666/888/1314/9999`) + unit tests
+- [ ] On-demand Canvas lifecycle, DPR clamping, rAF loop, and guaranteed DOM removal
+- [ ] Effect renderers: `520` fireflies, `666` fog + moon flash + pumpkin rain, `888` gold downpour, `1314` comet sparkle, `9999` finale
+- [ ] `prefers-reduced-motion` shortening and `visibilitychange` pause
+- [ ] Studio preview controls in the Nocturne Gallery demo + browser Canvas cleanup assertion

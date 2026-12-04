@@ -1,19 +1,19 @@
 # Design — Milestone Effects
 
 ## Engine (`fun-easter-eggs.ts`)
-- Trigger check runs on every accepted count change: an effect fires when the count
-  crosses a milestone value (prev < milestone <= next), never on page load.
-- The engine creates a fixed-position Canvas on demand, runs a requestAnimationFrame
-  particle loop with a hard particle budget, then cancels the loop, clears and removes
-  the Canvas. No Canvas exists in the DOM outside an active effect.
-- Effect variants share one particle system with different emitters/palettes:
-  - 520: pink-gold confetti hearts → haunted version: glowing fireflies
-  - 666: fog layer (large soft sprites drifting) + pumpkin rain + moon flash
-  - 888: golden coin/pumpkin downpour
-  - 1314: starfield sparkle with ghost trails
-  - 9999: combined grand finale (fog + downpour + sparkle), still ≤ 3s of blocking
+- Crossing detection (`checkMilestoneCrossing(prev, next)`) returns the highest milestone
+  satisfying `prev < m <= next`; never fires on initial hydration.
+- Creates a single `<canvas data-haunted-milestone="true">` (`position: fixed; inset: 0;
+  pointer-events: none; z-index: 9500`) on demand, runs a `requestAnimationFrame` loop with
+  bounded `devicePixelRatio` (`<= 2`) and viewport-scaled particle budget, then cleans up
+  all listeners and removes the Canvas element.
+- Effect variants:
+  - `520`: Luminous rose-gold & violet fireflies drifting upward
+  - `666` (Headline): Layered volumetric mist sprites + soft moonlight radial flash + carved glowing pumpkin-rune rain
+  - `888`: Shimmering molten-amber talisman coin downpour
+  - `1314`: Amethyst & moonlight starfield sparkle with ghost comet trails
+  - `9999`: Combined nocturnal finale (mist + comet trails + golden pumpkin downpour)
 
-## Performance guardrails
-- Particle budget scales with viewport area and is halved under
-  `prefers-reduced-motion`.
-- If the tab is hidden mid-effect, the loop pauses instead of burning CPU.
+## Performance Guardrails
+- Particle count scales smoothly with viewport area and halves under `prefers-reduced-motion`.
+- Automatically pauses frame progress while `document.visibilityState === 'hidden'`.

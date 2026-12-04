@@ -1,29 +1,35 @@
 # Tech Steering — Haunted Page Pet
 
 ## Stack
-- TypeScript (strict) + React 18+ + Vite
-- Web Audio API for all sound; Canvas 2D for milestone effects
-- localStorage for standalone persistence; no backend required
-- Tests: Node's built-in test runner under `tests/`
+- TypeScript (strict) + React 18+ + Vite 5.4+
+- Web Audio API for 100% live sound synthesis; Canvas 2D for milestone effects
+- Locally bundled genuine-alpha WebP figurines + sanitized inline SVG fallbacks
+- Shadow DOM (`haunted-page-pet.iife.js`) for style-isolated single-script embedding
+- `localStorage` for standalone persistence; optional multi-runtime API kit in `examples/backend-api/`
+- Tests: Node 24 built-in test runner (`node --test tests/*.test.mjs`)
 
 ## Hard rules
-1. **No external audio or image files.** Every sound is synthesized at runtime from
-   oscillators, shared noise buffers, biquad filters and gain envelopes. Every graphic
-   is inline SVG defined in code. If a change adds a media file or a remote URL, reject it.
-2. **No runtime CDN dependencies.** The built widget must run from a static host
-   (GitHub Pages) and from a plain `<script>` embed with no network calls for assets.
-3. **Sanitise before DOM.** All SVG strings and floating texts are statically defined
-   and validated; never inject unsanitised user input into the DOM.
-4. **Rate-limit interaction.** Client-side: more than 120 clicks in 10s triggers a 30s
-   cooldown. Counter deltas are validated and clamped before they are applied or sent.
-5. **Clean up effects.** Any Canvas or AudioContext created for an effect must be
-   released when the effect ends. No leaked canvases, no orphaned audio nodes.
-6. **Business day = Beijing time (UTC+8), day boundary 04:00.** Theme rotation and
-   daily counters use this definition everywhere; do not use local midnight.
-7. **Accessibility floor.** Interactive elements keep visible focus, the pet can be
-   muted, and milestone effects respect `prefers-reduced-motion` by shortening.
+1. **Zero external audio files & zero runtime CDN dependencies.** Every sound is synthesized at
+   runtime from oscillators, shared noise buffers, biquad filters, and gain envelopes. Every visual
+   asset is bundled locally (inline in the embed bundle, local static chunk in Vite). Reject any
+   external `.mp3`/`.wav` or third-party CDN URL.
+2. **Genuine Alpha sprites only.** Pet artwork must carry true `RGBA` alpha transparency with clean
+   edges—never checkerboard backgrounds or opaque boxes. Inline SVG fallbacks are sanitized before
+   DOM insertion.
+3. **Sanitise before DOM.** All floating texts, SVG strings, and counter inputs are validated and
+   clamped; never inject unsanitised user input into the DOM.
+4. **Rate-limit interaction.** Client-side and server-side: more than 120 clicks in 10s triggers a
+   30s cooldown. Counter deltas are validated and clamped (`1..40`) before they are applied or sent.
+5. **Clean up effects.** Any Canvas or AudioNode graph created for an effect must be stopped,
+   disconnected, and removed from the DOM when the effect ends. No leaked canvases or orphaned nodes.
+6. **Business day = Beijing time (UTC+8), day boundary 04:00.** Theme rotation and daily
+   counters use this definition everywhere; do not use local midnight.
+7. **Accessibility floor & modern browser baseline.** Target modern browsers (native HTML
+   `popover="auto"`, Pointer Events, CSS `@layer`, `dvh`, `prefers-reduced-motion`). Interactive
+   elements keep visible `:focus-visible` focus, the pet can be muted, and `[ L ]` hotkey ignores
+   focused text inputs.
 
 ## Conventions
 - Storage keys are prefixed `haunted_pet_`
-- Theme definitions are data (`FunTheme` objects), not per-theme components
-- Sound recipes are pure functions of (theme, action) returning a node graph plan
+- Theme definitions are data (`FunTheme` objects), not per-theme React components
+- Sound recipes are pure deterministic audio-graph builders keyed by `(soundProfile, variant, combo)`

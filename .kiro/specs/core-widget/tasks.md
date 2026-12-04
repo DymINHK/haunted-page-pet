@@ -1,12 +1,11 @@
 # Tasks — Core Widget
 
-- [ ] Scaffold Vite + React + TypeScript app and the GitHub Pages workflow
-- [ ] `fun-cst.ts`: Beijing business-day helpers + unit tests
-- [ ] `fun-counter.ts`: counter model, sanitising, persistence + unit tests
-- [ ] `FunPetWidget`: render pet, click handling, floating texts
-- [ ] Gesture handling: 5px click/drag threshold, viewport clamp, edge snap
-- [ ] Collapsed orb form + expand; `L` hotkey
-- [ ] Rate limiting: 120 clicks / 10s → 30s cooldown, with a visible cooldown state
-- [ ] API mode client: batching (40/request), fallback to standalone on error
-- [ ] `examples/vanilla-html` zero-build demo and `examples/backend-api` route example
-- [ ] Deploy demo to GitHub Pages and verify it loads with zero asset requests
+- [ ] Configure TypeScript, Vite, and Shadow DOM embed bundler (`vite.embed.config.ts`)
+- [ ] `fun-cst.ts`: Beijing 04:00 business-day helpers + unit tests
+- [ ] `fun-counter.ts`: counter model, sanitising, 120/10s rate limiter, 40-click batcher, persistence + unit tests
+- [ ] `buzz-simulation.ts` & `fun-theme-preference.ts`: diurnal simulation & preference store
+- [ ] `FunPetWidget.tsx` & `FunPetWidget.css`: dual-state sprite rendering, floating texts, 5px click/drag threshold, viewport clamp, edge snap
+- [ ] Collapsed crystal orb form + expand; `[ L ]` hotkey (input-safe); 30s cooldown visual ring
+- [ ] `src/embed.ts` & `examples/vanilla-html/index.html` zero-build Shadow DOM demo
+- [ ] `examples/backend-api/`: shared `core.ts` + Cloudflare Worker (D1) + Next.js Route + Node server + E2E API tests
+- [ ] Nocturne Gallery bilingual showcase (`EN` / `中文`, 6 themes) + GitHub Pages workflow

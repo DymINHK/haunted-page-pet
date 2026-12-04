@@ -1,1 +1,31 @@
-{"dependencies":{"react":"^18.3.1","react-dom":"^18.3.1"},"description":"A brand-new Halloween edition of an embeddable web page pet widget for blogs and documentation sites. Built with Kiro for Kiroween 2026 (Costume Contest).","devDependencies":{"@types/react":"^18.3.3","@types/react-dom":"^18.3.0","@vitejs/plugin-react":"^4.3.1","typescript":"^5.5.3","vite":"^5.4.0"},"license":"MIT","name":"haunted-page-pet","scripts":{"build":"tsc -b && vite build","dev":"vite","preview":"vite preview","test":"node --test tests/"},"type":"module","version":"0.1.0"}
+{
+  "name": "haunted-page-pet",
+  "version": "0.2.0",
+  "description": "A brand-new Halloween edition of an embeddable web page pet widget for blogs, visual galleries, and documentation sites. Built with Kiro for Kiroween 2026 (Costume Contest).",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/embed/haunted-page-pet.iife.js",
+  "exports": {
+    ".": "./src/index.ts",
+    "./embed": "./dist/embed/haunted-page-pet.iife.js"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:embed": "vite build --config vite.embed.config.ts",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typescript": "^5.5.3",
+    "vite": "^5.4.0"
+  }
+}

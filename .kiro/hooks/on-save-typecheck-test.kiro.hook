@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Typecheck and Test on Save",
+  "description": "Runs strict TypeScript checking and Node unit tests when source files are modified.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/**/*.ts",
+      "src/**/*.tsx",
+      "examples/backend-api/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm run typecheck && npm test"
+  }
+}
