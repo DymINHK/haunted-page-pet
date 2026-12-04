@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Process raw generated pet sprites and gallery covers into production WebP assets.
-- Pet sprites: convert uniform studio backdrop into genuine RGBA alpha transparency
-  via border-seeded BFS flood-fill + soft edge feathering + color decontamination,
+- Pet sprites: convert uniform light studio backdrop into genuine RGBA alpha transparency
+  via border-seeded BFS flood-fill + optional enclosed white-hole punch + edge defringe,
   trim transparent bounds, and center inside a 320x320 square canvas.
 - Gallery covers: center-crop to exact 3:4 portrait aspect ratio and resize to 600x800.
 """
@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from collections import deque
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
 def is_already_transparent(img: Image.Image) -> bool:
@@ -53,14 +53,28 @@ def estimate_border_bg(rgba: Image.Image) -> tuple[float, float, float]:
     return float(rs[mid]), float(gs[mid]), float(bs[mid])
 
 
-def color_dist_sq(c1: tuple[int, int, int], c2: tuple[float, float, float]) -> float:
+def color_dist(c1: tuple[int, int, int], c2: tuple[float, float, float]) -> float:
     dr = c1[0] - c2[0]
     dg = c1[1] - c2[1]
     db = c1[2] - c2[2]
-    return dr * dr + dg * dg + db * db
+    return (dr * dr + dg * dg + db * db) ** 0.5
 
 
-def remove_uniform_bg_floodfill(img: Image.Image, hard_tol: float = 28.0, soft_tol: float = 52.0) -> Image.Image:
+def is_neutral_near_bg(c: tuple[int, int, int], bg: tuple[float, float, float], tol: float, max_chroma: int = 16) -> bool:
+    chroma = max(c) - min(c)
+    if chroma > max_chroma:
+        return False
+    return color_dist(c, bg) <= tol
+
+
+def remove_uniform_bg_floodfill(
+    img: Image.Image,
+    hard_tol: float = 16.0,
+    soft_tol: float = 28.0,
+    max_chroma: int = 16,
+    punch_enclosed_white: bool = False,
+    defringe_px: int = 0,
+) -> Image.Image:
     rgba = img.convert("RGBA")
     if is_already_transparent(rgba):
         return rgba
@@ -68,9 +82,6 @@ def remove_uniform_bg_floodfill(img: Image.Image, hard_tol: float = 28.0, soft_t
     w, h = rgba.size
     bg = estimate_border_bg(rgba)
     px = rgba.load()
-
-    hard_sq = hard_tol * hard_tol
-    soft_sq = soft_tol * soft_tol
 
     visited = bytearray(w * h)
     bg_mask = bytearray(w * h)
@@ -81,7 +92,7 @@ def remove_uniform_bg_floodfill(img: Image.Image, hard_tol: float = 28.0, soft_t
         if visited[idx]:
             return
         r, g, b, _ = px[x, y]
-        if color_dist_sq((r, g, b), bg) <= soft_sq:
+        if is_neutral_near_bg((r, g, b), bg, soft_tol, max_chroma):
             visited[idx] = 1
             q.append((x, y))
 
@@ -101,51 +112,76 @@ def remove_uniform_bg_floodfill(img: Image.Image, hard_tol: float = 28.0, soft_t
                 nidx = ny * w + nx
                 if not visited[nidx]:
                     r, g, b, _ = px[nx, ny]
-                    if color_dist_sq((r, g, b), bg) <= soft_sq:
+                    if is_neutral_near_bg((r, g, b), bg, soft_tol, max_chroma):
                         visited[nidx] = 1
                         q.append((nx, ny))
 
-    # Apply smooth alpha transition & mild color decontamination along background boundary
+    if punch_enclosed_white:
+        for y in range(h):
+            for x in range(w):
+                idx = y * w + x
+                if not bg_mask[idx]:
+                    r, g, b, _ = px[x, y]
+                    if r >= 246 and g >= 246 and b >= 246 and (max(r, g, b) - min(r, g, b)) <= 8:
+                        bg_mask[idx] = 1
+
+    # Smooth alpha transition & edge color decontamination
     for y in range(h):
         for x in range(w):
             idx = y * w + x
             r, g, b, a = px[x, y]
             if bg_mask[idx]:
-                d_sq = color_dist_sq((r, g, b), bg)
-                if d_sq <= hard_sq:
+                d = color_dist((r, g, b), bg)
+                if d <= hard_tol:
                     px[x, y] = (0, 0, 0, 0)
                 else:
-                    t = (d_sq ** 0.5 - hard_tol) / max(1.0, (soft_tol - hard_tol))
-                    t = min(1.0, max(0.0, t))
-                    new_a = int(round(a * (t * t) * 0.45))
-                    if new_a < 8:
-                        px[x, y] = (0, 0, 0, 0)
-                    else:
-                        px[x, y] = (r, g, b, new_a)
+                    t = min(1.0, max(0.0, (d - hard_tol) / max(1.0, soft_tol - hard_tol)))
+                    new_a = int(round(a * (t * t) * 0.4))
+                    px[x, y] = (0, 0, 0, 0) if new_a < 10 else (r, g, b, new_a)
             else:
-                # Soften 1px fringe bordering transparent region
                 touches_bg = False
                 for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
                     if 0 <= nx < w and 0 <= ny < h and bg_mask[ny * w + nx]:
                         touches_bg = True
                         break
                 if touches_bg:
-                    d = color_dist_sq((r, g, b), bg) ** 0.5
-                    if d < soft_tol * 1.15:
-                        alpha_scale = min(1.0, max(0.25, (d - hard_tol * 0.6) / (soft_tol * 0.8)))
-                        # Decontaminate white/light background bleed
-                        inv = max(0.2, alpha_scale)
+                    d = color_dist((r, g, b), bg)
+                    if d < soft_tol * 1.6:
+                        alpha_scale = min(1.0, max(0.35, (d - hard_tol * 0.5) / (soft_tol * 1.1)))
+                        inv = max(0.25, alpha_scale)
                         nr = int(min(255, max(0, round((r - bg[0] * (1.0 - inv)) / inv))))
                         ng = int(min(255, max(0, round((g - bg[1] * (1.0 - inv)) / inv))))
                         nb = int(min(255, max(0, round((b - bg[2] * (1.0 - inv)) / inv))))
                         px[x, y] = (nr, ng, nb, int(round(a * alpha_scale)))
 
+    if defringe_px > 0:
+        alpha = rgba.getchannel("A")
+        eroded = alpha.filter(ImageFilter.MinFilter(size=defringe_px * 2 + 1))
+        rgba.putalpha(eroded)
+
     return rgba
 
 
-def process_pet_sprite(src_path: Path, dst_path: Path, size: int = 320, margin_ratio: float = 0.07) -> None:
+def process_pet_sprite(
+    src_path: Path,
+    dst_path: Path,
+    size: int = 320,
+    margin_ratio: float = 0.07,
+    hard_tol: float = 16.0,
+    soft_tol: float = 28.0,
+    max_chroma: int = 16,
+    punch_enclosed_white: bool = False,
+    defringe_px: int = 0,
+) -> None:
     with Image.open(src_path) as raw:
-        rgba = remove_uniform_bg_floodfill(raw)
+        rgba = remove_uniform_bg_floodfill(
+            raw,
+            hard_tol=hard_tol,
+            soft_tol=soft_tol,
+            max_chroma=max_chroma,
+            punch_enclosed_white=punch_enclosed_white,
+            defringe_px=defringe_px,
+        )
         bbox = rgba.getbbox()
         if bbox is None:
             raise ValueError(f"Empty transparent output for {src_path}")
@@ -186,9 +222,22 @@ def main() -> None:
     parser.add_argument("--kind", choices=["pet", "gallery"], required=True)
     parser.add_argument("--src", required=True)
     parser.add_argument("--dst", required=True)
+    parser.add_argument("--hard-tol", type=float, default=16.0)
+    parser.add_argument("--soft-tol", type=float, default=28.0)
+    parser.add_argument("--max-chroma", type=int, default=16)
+    parser.add_argument("--punch-enclosed-white", action="store_true")
+    parser.add_argument("--defringe-px", type=int, default=0)
     args = parser.parse_args()
     if args.kind == "pet":
-        process_pet_sprite(Path(args.src), Path(args.dst))
+        process_pet_sprite(
+            Path(args.src),
+            Path(args.dst),
+            hard_tol=args.hard_tol,
+            soft_tol=args.soft_tol,
+            max_chroma=args.max_chroma,
+            punch_enclosed_white=args.punch_enclosed_white,
+            defringe_px=args.defringe_px,
+        )
     else:
         process_gallery_cover(Path(args.src), Path(args.dst))
 
