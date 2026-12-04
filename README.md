@@ -114,7 +114,7 @@ This project was developed spec-first using the `/.kiro` directory committed at 
 
 ## Disclosure
 
-This is a **new project**, built from scratch during the Kiroween 2026 submission period (starting `2026-11-19`). It is inspired by the author's earlier open-source widget [page_pet_widget](https://github.com/DymINHK/page_pet_widget) (MIT). That earlier repository is not the submission; all code, dual-state vinyl-glass figurines, Nocturne Gallery demo, Shadow DOM embed bundle, and multi-runtime backend kit in this repository were newly built during the submission period.
+This is a **new project**, built from scratch during the Kiroween 2026 submission period (starting `2026-11-19`). It is inspired by an earlier personal page-pet prototype by the same author (archived privately and not part of this submission); all code, dual-state vinyl-glass figurines, Nocturne Gallery demo, Shadow DOM embed bundle, and multi-runtime backend kit in this repository were newly built during the submission period.
 
 ## License
 
